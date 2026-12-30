@@ -709,7 +709,8 @@ class UserInfoArguments<Context: AccountContextProtocol> : PeerInfoArguments<Con
         let pendingWork = PeerInfoWork.current
         LoomAppUI.ask(L.peerInfo.confirmDeleteContact, ok: L.modal.delete, destructive: true, for: context.window) { answer in
             guard answer.ok else { return }
-            _ = peerInfoWork(context.engine.contacts.deleteContactPeerInteractivelyWithResult(peerId: peerId) |> deliverOnMainQueue, work: pendingWork, window: context.window).start(next: { $0 ? deleted() : notice("error", []) })
+            let request = context.engine.contacts.deleteContactPeerInteractivelyWithResult(peerId: peerId) |> deliverOnMainQueue
+            _ = (pendingWork?.track(request) ?? pendingToast(request, for: context.window, cancelOnDismiss: false)).start(next: { $0 ? deleted() : notice("error", []) })
         }
     }
 
